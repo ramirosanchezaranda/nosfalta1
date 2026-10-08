@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# nosfalta1
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App para **reservar canchas de fútbol 5 y 7 y armar partidos** con amigos en el AMBA (Área Metropolitana de Buenos Aires). iOS, Android y web desde un solo código.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- [Expo](https://expo.dev) SDK 57 + Expo Router + TypeScript
+- [Supabase](https://supabase.com) (Postgres, Auth, Realtime, Storage)
+- Mercado Pago para pagos (en desarrollo)
 
-   ```bash
-   npm install
-   ```
+## Empezar
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Requiere Node 20 o 22 (LTS).
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env   # completar credenciales de Supabase
+npm start              # abrir con Expo Go (QR) o en emulador
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Comandos
 
-### Other setup steps
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Servidor de desarrollo |
+| `npm run android` / `ios` / `web` | Abrir en una plataforma |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Chequeo de tipos |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Estructura
 
-## Learn more
+```
+src/
+├── app/
+│   ├── index.tsx        # Entrada (login) con carrusel
+│   └── (tabs)/          # Inicio, Buscar, Partidos, Reservas, Perfil
+├── components/
+├── constants/theme.ts   # Paleta, tipografías, espaciado
+└── lib/supabase.ts      # Cliente de Supabase
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Más detalle técnico y roadmap en [CLAUDE.md](CLAUDE.md).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Licencias de assets
 
-## Join the community
+Las fuentes y fotos de `assets/` y `design-assets/` son de terceros y se usan solo como referencia de diseño. **Seanor** es una versión de uso personal: hay que comprar la licencia comercial ([typebae.com](https://typebae.com/product/seanor)) antes de publicar la app. Las fotos deben reemplazarse por imágenes propias o con licencia.
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+© nosfalta1. Todos los derechos reservados.
