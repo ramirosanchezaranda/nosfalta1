@@ -1,98 +1,140 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, Palette, Radius, Spacing } from '@/constants/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+// Carrusel de fondo — el orden alterna clima/acción/detalle de cancha.
+const SLIDES = [
+  require('@/assets/images/entrada/3.jpg'),
+  require('@/assets/images/entrada/5.jpg'),
+  require('@/assets/images/entrada/1.jpg'),
+  require('@/assets/images/entrada/4.jpg'),
+  require('@/assets/images/entrada/2.jpg'),
+];
+
+const INTERVAL = 3800;
+
+export default function EntradaScreen() {
+  const router = useRouter();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setIndex((p) => (p + 1) % SLIDES.length), INTERVAL);
+    return () => clearInterval(id);
+  }, []);
+
+  const enter = () => router.replace('/inicio');
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.root}>
+      {/* fondo con cross-fade nativo de expo-image */}
+      <Image
+        source={SLIDES[index]}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={{ duration: 900, effect: 'cross-dissolve' }}
+        cachePolicy="memory-disk"
+        priority="high"
+      />
+      {/* velo oscuro en degradé para legibilidad (robusto en todos los dispositivos) */}
+      <LinearGradient
+        colors={['rgba(6,10,8,0.30)', 'rgba(6,10,8,0.55)', 'rgba(6,10,8,0.94)']}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <SafeAreaView style={styles.safe}>
+        {/* indicador de slide */}
+        <View style={styles.dots}>
+          {SLIDES.map((_, i) => (
+            <View key={i} style={[styles.dot, i === index && styles.dotOn]} />
+          ))}
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <View style={styles.bottom}>
+          <View style={styles.brandRow}>
+            <Text style={styles.brand}>nosfalta</Text>
+            <View style={styles.one}>
+              <Text style={styles.oneText}>1</Text>
+            </View>
+          </View>
+          <Text style={styles.tagline}>Reservá tu cancha. Armá tu equipo.</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          <TouchableOpacity style={[styles.btn, styles.btnPri]} activeOpacity={0.85} onPress={enter}>
+            <Ionicons name="logo-google" size={17} color={Palette.primaryInk} />
+            <Text style={styles.btnPriText}>Continuar con Google</Text>
+          </TouchableOpacity>
 
-        {Platform.OS === 'web' && <WebBadge />}
+          <TouchableOpacity style={[styles.btn, styles.btnGlass]} activeOpacity={0.85} onPress={enter}>
+            <Ionicons name="logo-apple" size={18} color="#fff" />
+            <Text style={styles.btnGlassText}>Continuar con Apple</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.btn, styles.btnGhost]} activeOpacity={0.7} onPress={enter}>
+            <Text style={styles.btnGhostText}>Seguir con email</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.legal}>Al continuar aceptás los términos y la política de privacidad</Text>
+        </View>
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  root: { flex: 1, backgroundColor: Palette.bg },
+  safe: { flex: 1, justifyContent: 'space-between', paddingHorizontal: Spacing.four },
+  dots: { flexDirection: 'row', gap: 6, alignSelf: 'center', marginTop: Spacing.two },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  dotOn: { backgroundColor: Palette.primary, width: 18 },
+  bottom: { paddingBottom: Spacing.four },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
+  brand: { color: '#fff', fontFamily: Fonts.display, fontSize: 38 },
+  one: {
+    backgroundColor: Palette.primary,
+    borderRadius: 9,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
+  oneText: { color: Palette.primaryInk, fontFamily: Fonts.display, fontSize: 30 },
+  tagline: {
+    color: '#EAEFEB',
+    fontFamily: Fonts.body,
+    fontSize: 14,
     textAlign: 'center',
+    marginTop: 8,
+    marginBottom: Spacing.four,
   },
-  code: {
-    textTransform: 'uppercase',
+  btn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    borderRadius: Radius.md,
+    paddingVertical: 14,
+    marginBottom: 10,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  btnPri: { backgroundColor: Palette.primary },
+  btnPriText: { color: Palette.primaryInk, fontFamily: Fonts.bodyBold, fontSize: 14 },
+  btnGlass: { backgroundColor: 'rgba(255,255,255,0.16)' },
+  btnGlassText: { color: '#fff', fontFamily: Fonts.bodyBold, fontSize: 14 },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' },
+  btnGhostText: { color: '#EAEFEB', fontFamily: Fonts.body, fontSize: 14 },
+  legal: {
+    color: 'rgba(255,255,255,0.6)',
+    fontFamily: Fonts.body,
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: Spacing.two,
   },
 });
